@@ -4,8 +4,8 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.107'
     id 'com.gradleup.shadow' version '9.0.2'
     id 'idea'
-    id 'builder.kasuga.generator'
-    id 'builder.kasuga.resource-compiler'
+    id 'builder.lattice.generator'
+    id 'builder.lattice.resource-compiler'
 }
 
 
@@ -15,7 +15,7 @@ group = mod_group_id
 useGenerator(project)
 
 var find = gradle.getIncludedBuilds()*.any {
-    it.name == "KasugaLibNext"
+    it.name == "Lattice"
 }.contains(true)
 
 ext.useBundle = { dependency ->
@@ -60,11 +60,14 @@ sourceSets {
 
 test {
     useJUnitPlatform()
+    def latticeProperties = new File(gradle.includedBuild('Lattice').projectDir, 'gradle.properties')
+    systemProperty 'kuayue.latticeProperties', latticeProperties.absolutePath
+    def packInputs = ['*/pack.json', '*/parcels/*/parcel.json', '*/parcels/*/data/*/lattice/data_driven/**/*.json']
     inputs.files(
             rootProject.file("gradle.properties"),
-            rootProject.file("../KasugaLibNext/gradle.properties"),
-            rootProject.fileTree("modules/train-parts/resources/packs") { include "*/pack.json" },
-            rootProject.fileTree("examples/packs") { include "*/pack.json" }
+            latticeProperties,
+            rootProject.fileTree("modules/train-parts/resources/packs") { include packInputs },
+            rootProject.fileTree("examples/packs") { include packInputs }
     ).withPropertyName("packBaselineSources").withPathSensitivity(PathSensitivity.RELATIVE)
 }
 
@@ -139,7 +142,7 @@ dependencies {
 
     annotationProcessor 'io.micronaut:micronaut-inject-java:4.9.10'
 
-    implementation("lib.kasuga:kasuga_lib:1.0.0") {
+    implementation("cn.kycraft.lattice:lattice:1.0.0") {
         useBundle(delegate)
         exclude group: 'com.simibubi.create', module: "create-${minecraft_version}"
         exclude group: 'net.createmod.ponder', module: 'ponder-neoforge'
@@ -150,7 +153,7 @@ dependencies {
         transitive = false
     }
 
-    implementation("lib.kasuga:inject:1.0.0"){
+    implementation("cn.kycraft.lattice:inject:1.0.0"){
         transitive = false
     }
 
@@ -163,7 +166,7 @@ dependencies {
     runtimeOnly("dev.engine-room.flywheel:flywheel-neoforge-${minecraft_version}:${flywheel_version}")
     implementation("com.tterrag.registrate:Registrate:${registrate_version}")
 
-    // jgrapht-core is already bundled inside kasuga_lib; keep compile/test-only to avoid JPMS split-package conflicts at runtime.
+    // jgrapht-core is already bundled inside lattice; keep compile/test-only to avoid JPMS split-package conflicts at runtime.
     compileOnly 'org.jgrapht:jgrapht-core:1.5.2'
     testImplementation 'org.jgrapht:jgrapht-core:1.5.2'
 

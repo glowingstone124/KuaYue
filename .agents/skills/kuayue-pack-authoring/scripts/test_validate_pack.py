@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import shutil
 import struct
 import sys
 import tempfile
@@ -110,7 +111,11 @@ def write_pack(
             "id": pack_id,
             "version": "1.0.0",
             "namespaces": ["demo"],
+            "name_key": f"pack.{pack_id}.name",
             "dependencies": {
+                "mods": {
+                    host: "*" for host in ("minecraft", "neoforge", "kuayue", "lattice", "create")
+                },
                 "packs": {
                     dependency_id: "*" for dependency_id in dependency_ids
                 }
@@ -125,11 +130,11 @@ def write_pack(
             "format_version": 1,
             "id": "demo:car",
             "name_key": "parcel.demo.car.name",
-            "indexes": ["data/demo/kasuga_lib/data_driven/car.json"],
+            "indexes": ["data/demo/lattice/data_driven/car.json"],
         },
     )
     write_json(
-        parcel_dir / "data/demo/kasuga_lib/data_driven/car.json",
+        parcel_dir / "data/demo/lattice/data_driven/car.json",
         {"on_register": ["trains/car.json"], "on_reload": []},
     )
     write_json(parcel_dir / "data/demo/trains/car.json", {"trains": [train]})
@@ -142,7 +147,7 @@ def write_block_pack(root: Path, block: dict[str, Any]) -> Path:
     write_pack(pack_root, "demo-pack", train)
     parcel_dir = pack_root / "parcels/car"
     write_json(
-        parcel_dir / "data/demo/kasuga_lib/data_driven/car.json",
+        parcel_dir / "data/demo/lattice/data_driven/car.json",
         {
             "on_register": ["locomotives/car/blocks.json", "trains/car.json"],
             "on_reload": [],
@@ -198,6 +203,9 @@ def proxy_head() -> dict[str, Any]:
 
 class TrainValidationTests(unittest.TestCase):
     def validate(self, repo: Path, pack_root: Path):
+        # Keep temporary packs isolated but validate against the shipped Lattice schemas.
+        schemas = Path(__file__).resolve().parents[4] / "doc/schemas"
+        shutil.copytree(schemas, repo / "doc/schemas", dirs_exist_ok=True)
         return validate_pack(repo, pack_root, require_schema=False)
 
     def test_accepts_complete_train(self) -> None:

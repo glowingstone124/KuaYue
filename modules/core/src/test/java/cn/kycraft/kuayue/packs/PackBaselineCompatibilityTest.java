@@ -51,6 +51,14 @@ class PackBaselineCompatibilityTest {
         try (var children = Files.list(directory)) {
             for (var child : children.filter(Files::isDirectory).sorted().toList()) {
                 var manifest = PackManifest.parse(Files.readString(child.resolve("pack.json")));
+                for (String parcelFile : manifest.parcels()) {
+                    Path path = child.resolve(parcelFile);
+                    var parcel = ParcelManifest.parse(Files.readString(path), manifest.namespaces());
+                    for (String index : parcel.indexes()) {
+                        Path target = path.getParent().resolve(index);
+                        assertTrue(Files.isRegularFile(target), () -> "Missing parcel index: " + target);
+                    }
+                }
                 assertNull(manifests.put(manifest.id(), manifest), "Duplicate pack id: " + manifest.id());
             }
         }
@@ -59,12 +67,14 @@ class PackBaselineCompatibilityTest {
 
     private static Map<String, String> configuredVersions(Path root) throws IOException {
         Properties mod = properties(root.resolve("gradle.properties"));
-        Properties library = properties(root.resolve("../KasugaLibNext/gradle.properties"));
+        Properties library = properties(root.resolve(
+                System.getProperty("kuayue.latticeProperties", "../KasugaLibNext/gradle.properties")));
+        assertEquals("lattice", library.getProperty("mod_id"), "Wrong Lattice checkout");
         return Map.of(
                 "minecraft", mod.getProperty("minecraft_version"),
                 "neoforge", mod.getProperty("neo_version"),
                 "kuayue", mod.getProperty("mod_version"),
-                "kasuga_lib", library.getProperty("mod_version"),
+                "lattice", library.getProperty("mod_version"),
                 "create", mod.getProperty("create_version").split("-", 2)[0]
         );
     }

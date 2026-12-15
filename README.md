@@ -26,11 +26,18 @@ NeoForged Discord: https://discord.neoforged.net/
 
 Build, Preview, Test & Publish (`:modules:build`)
 =================================================
+Use JDK 21 and a matching [Lattice](https://github.com/KasugaLibGroup/KasugaLibNext)
+checkout. The composite build defaults to `../KasugaLibNext`. If the sibling folder
+is named `Lattice`, pass `-PlatticeDir=../Lattice` or set
+`ORG_GRADLE_PROJECT_latticeDir=../Lattice` as in CI. The library and its Gradle
+plugins must come from the same checkout.
+
 `:modules:build` is the single aggregate project for full-mod development, verification, and Maven publication.
 
 - **Full-mod preview client**: `./gradlew :modules:build:runClient`
 - **Build & verify installable JAR** (runs all integrated module checks and JAR validation): `./gradlew :modules:build:build`
 - **Combined headless integration test**: `./gradlew :modules:build:integrationTest`
+- **Clean packaged JAR launch**: `./gradlew :modules:build:publishedJarCheck`
 - **Inspect publication policy**: `./gradlew :modules:build:printPublicationPolicy -PkuayueChannel=alpha -PkuayueSerial=1`
 - **Publish to local Maven** (for verification): `./gradlew :modules:build:publishToMavenLocal -PkuayueChannel=alpha -PkuayueSerial=1`
 - **Publish to channel Maven repository** (`nightly`, `alpha`, `beta`, `rc`, `internal`, `release`):
